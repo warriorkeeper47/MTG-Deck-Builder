@@ -35,6 +35,8 @@ export function DeckCardList({
       });
       if (!res.ok) throw new Error("Failed to update quantity");
       setCards((prev) => prev.map((c) => (c.id === entryId ? { ...c, quantity } : c)));
+      // Reload so the server-rendered deck card count on the page header stays in sync.
+      window.location.reload();
     } catch {
       toast.error("Couldn't update quantity.");
     } finally {
@@ -48,6 +50,7 @@ export function DeckCardList({
       const res = await fetch(`/api/decks/${deckId}/cards/${entryId}`, { method: "DELETE" });
       if (!res.ok) throw new Error("Failed to remove card");
       setCards((prev) => prev.filter((c) => c.id !== entryId));
+      window.location.reload();
     } catch {
       toast.error("Couldn't remove card.");
     } finally {

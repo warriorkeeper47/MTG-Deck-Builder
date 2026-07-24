@@ -7,9 +7,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id: deckId } = await params;
-  console.log("[DEBUG add-card]", { deckId, userId: user.id });
   const deck = await prisma.deck.findFirst({ where: { id: deckId, userId: user.id } });
-  console.log("[DEBUG add-card] deck found:", deck);
   if (!deck) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const body = await req.json();
