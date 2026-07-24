@@ -1,0 +1,44 @@
+# Node
+node_modules/
+.pnpm-store/
+dist/
+build/
+.next/
+out/
+*.log
+npm-debug.log*
+
+# Env
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Prisma
+packages/db/generated/
+
+# Terraform
+infra/terraform/.terraform/
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.*
+infra/terraform/*.tfvars
+!infra/terraform/*.tfvars.example
+infra/terraform/.terraform.lock.hcl
+infra/terraform/crash.log
+
+# Ansible
+infra/ansible/*.retry
+infra/ansible/inventory/hosts.ini
+infra/ansible/.vault_pass
+
+# Kubeconfig / secrets pulled from the VM
+infra/kubeconfig*
+*.pem
+*.key
+!infra/k8s/**/*.key.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
