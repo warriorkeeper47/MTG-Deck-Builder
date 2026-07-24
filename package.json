@@ -3,9 +3,12 @@
   "private": true,
   "packageManager": "pnpm@11.17.0",
   "scripts": {
-    "dev": "pnpm --filter web dev",
+    "dev": "pnpm --filter @mtg/web dev",
     "lint": "pnpm -r lint",
     "test": "pnpm -r test",
-    "build": "pnpm -r build"
+    "build": "pnpm -r build",
+    "db:generate": "pnpm --filter @mtg/db generate",
+    "db:migrate": "pnpm --filter @mtg/db migrate:dev",
+    "db:studio": "pnpm --filter @mtg/db studio"
   }
 }

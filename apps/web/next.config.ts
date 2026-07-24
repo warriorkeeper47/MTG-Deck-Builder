@@ -1,0 +1,7 @@
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  transpilePackages: ["@mtg/db", "@mtg/scryfall-client", "@mtg/events"],
+};
+
+export default nextConfig;

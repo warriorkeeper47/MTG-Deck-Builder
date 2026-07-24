@@ -1,0 +1,182 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---- better-auth core tables (Discord OAuth) ----
+
+model User {
+  id            String   @id
+  name          String
+  email         String
+  emailVerified Boolean
+  image         String?
+  createdAt     DateTime
+  updatedAt     DateTime
+
+  sessions        Session[]
+  accounts        Account[]
+  decks           Deck[]
+  collectionItems CollectionItem[]
+
+  @@unique([email])
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime
+  updatedAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime
+  updatedAt             DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("account")
+}
+
+model Verification {
+  id         String    @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime?
+  updatedAt  DateTime?
+
+  @@map("verification")
+}
+
+// ---- app domain ----
+
+enum Board {
+  MAIN
+  SIDEBOARD
+}
+
+model Deck {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  format      String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cards DeckCard[]
+
+  @@index([userId])
+  @@map("decks")
+}
+
+model DeckCard {
+  id             String   @id @default(cuid())
+  deckId         String
+  scryfallCardId String
+  quantity       Int      @default(1)
+  board          Board    @default(MAIN)
+  addedAt        DateTime @default(now())
+
+  deck Deck      @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  card CardCache @relation(fields: [scryfallCardId], references: [scryfallId])
+
+  @@unique([deckId, scryfallCardId, board])
+  @@index([deckId])
+  @@map("deck_cards")
+}
+
+// Local mirror of Scryfall card data — avoids repeat API calls and gives a stable FK target.
+model CardCache {
+  scryfallId   String   @id
+  name         String
+  setCode      String
+  manaCost     String?
+  typeLine     String?
+  imageUrl     String?
+  oracleText   String?
+  lastSyncedAt DateTime @default(now())
+
+  deckCards       DeckCard[]
+  collectionItems CollectionItem[]
+  priceHistory    PriceHistory[]
+  trending        AnalyticsTrendingCard[]
+
+  @@map("cards_cache")
+}
+
+model CollectionItem {
+  id             String   @id @default(cuid())
+  userId         String
+  scryfallCardId String
+  quantity       Int      @default(1)
+  condition      String?
+  foil           Boolean  @default(false)
+  acquiredAt     DateTime @default(now())
+
+  user User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  card CardCache @relation(fields: [scryfallCardId], references: [scryfallId])
+
+  @@index([userId])
+  @@map("collection_items")
+}
+
+// Written only by the `worker` service's price-sync job.
+model PriceHistory {
+  id             String   @id @default(cuid())
+  scryfallCardId String
+  priceUsd       Decimal? @db.Decimal(10, 2)
+  priceUsdFoil   Decimal? @db.Decimal(10, 2)
+  recordedAt     DateTime @default(now())
+
+  card CardCache @relation(fields: [scryfallCardId], references: [scryfallId])
+
+  @@index([scryfallCardId, recordedAt])
+  @@map("price_history")
+}
+
+// Read model written only by the `analytics-consumer` service, from Kafka domain events.
+model AnalyticsTrendingCard {
+  id             String   @id @default(cuid())
+  scryfallCardId String
+  windowStart    DateTime
+  windowEnd      DateTime
+  timesAdded     Int      @default(0)
+  timesRemoved   Int      @default(0)
+  netChange      Int      @default(0)
+  rank           Int?
+
+  card CardCache @relation(fields: [scryfallCardId], references: [scryfallId])
+
+  @@unique([scryfallCardId, windowStart, windowEnd])
+  @@index([windowStart, windowEnd])
+  @@map("analytics_trending_cards")
+}
