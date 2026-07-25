@@ -1,0 +1,21 @@
+{
+  "name": "@mtg/worker",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@mtg/db": "workspace:*",
+    "@mtg/queue": "workspace:*",
+    "@mtg/scryfall-client": "workspace:*",
+    "dotenv": "^17.2.3"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "typescript": "^5",
+    "vitest": "^4.1.10"
+  }
+}

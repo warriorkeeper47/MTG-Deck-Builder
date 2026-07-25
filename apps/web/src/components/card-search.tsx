@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import type { ScryfallCard } from "@mtg/scryfall-client";
 
-export function CardSearch({ deckId }: { deckId: string }) {
+export function CardSearch({ onAdd }: { onAdd: (card: ScryfallCard) => Promise<unknown> }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<ScryfallCard[]>([]);
   const [loading, setLoading] = useState(false);
@@ -37,15 +37,8 @@ export function CardSearch({ deckId }: { deckId: string }) {
   async function addCard(card: ScryfallCard) {
     setAddingId(card.id);
     try {
-      const res = await fetch(`/api/decks/${deckId}/cards`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ scryfallCardId: card.id, quantity: 1 }),
-      });
-      if (!res.ok) throw new Error("Failed to add card");
+      await onAdd(card);
       toast.success(`Added ${card.name}`);
-      // Reload to reflect the new deck list from the server component.
-      window.location.reload();
     } catch {
       toast.error(`Couldn't add ${card.name}.`);
     } finally {
@@ -79,7 +72,10 @@ export function CardSearch({ deckId }: { deckId: string }) {
               )}
               <div className="flex-1 min-w-0">
                 <p className="truncate text-sm font-medium">{card.name}</p>
-                <p className="truncate text-xs text-muted-foreground">{card.type_line}</p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {card.type_line}
+                  {card.prices?.usd != null && <> · ${card.prices.usd}</>}
+                </p>
               </div>
               <Button
                 size="sm"

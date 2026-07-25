@@ -53,7 +53,7 @@ export async function searchCards(query: string): Promise<ScryfallSearchResult> 
     throw new ScryfallError(`Scryfall search failed: ${res.statusText}`, res.status);
   }
 
-  return res.json();
+  return (await res.json()) as ScryfallSearchResult;
 }
 
 export async function getCardById(scryfallId: string): Promise<ScryfallCard> {
@@ -64,5 +64,5 @@ export async function getCardById(scryfallId: string): Promise<ScryfallCard> {
     throw new ScryfallError(`Scryfall card lookup failed: ${res.statusText}`, res.status);
   }
 
-  return res.json();
+  return (await res.json()) as ScryfallCard;
 }

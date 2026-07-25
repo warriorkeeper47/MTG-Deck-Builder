@@ -12,6 +12,7 @@
   "dependencies": {
     "@base-ui/react": "^1.6.0",
     "@mtg/db": "workspace:*",
+    "@mtg/queue": "workspace:*",
     "@mtg/scryfall-client": "workspace:*",
     "better-auth": "^1.4.9",
     "class-variance-authority": "^0.7.1",

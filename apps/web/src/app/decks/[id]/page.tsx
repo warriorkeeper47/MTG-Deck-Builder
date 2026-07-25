@@ -1,9 +1,9 @@
 import { redirect, notFound } from "next/navigation";
-import { prisma } from "@mtg/db";
+import { Prisma, prisma } from "@mtg/db";
 import { requireUser } from "@/lib/require-user";
 import { Badge } from "@/components/ui/badge";
-import { CardSearch } from "@/components/card-search";
-import { DeckCardList } from "@/components/deck-card-list";
+import { DeckWorkspace } from "@/components/deck-workspace";
+import type { PriceInfo } from "@/components/deck-card-list";
 
 export default async function DeckPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
@@ -17,6 +17,25 @@ export default async function DeckPage({ params }: { params: Promise<{ id: strin
 
   if (!deck) notFound();
 
+  const cardIds = deck.cards.map((c) => c.scryfallCardId);
+  const latestPriceRows = cardIds.length
+    ? await prisma.$queryRaw<
+        { scryfallCardId: string; priceUsd: string | null; priceUsdFoil: string | null; recordedAt: Date }[]
+      >(Prisma.sql`
+        SELECT DISTINCT ON ("scryfallCardId") "scryfallCardId", "priceUsd", "priceUsdFoil", "recordedAt"
+        FROM price_history
+        WHERE "scryfallCardId" IN (${Prisma.join(cardIds)})
+        ORDER BY "scryfallCardId", "recordedAt" DESC
+      `)
+    : [];
+
+  const initialPrices: Record<string, PriceInfo> = Object.fromEntries(
+    latestPriceRows.map((row) => [
+      row.scryfallCardId,
+      { priceUsd: row.priceUsd, priceUsdFoil: row.priceUsdFoil, recordedAt: row.recordedAt.toISOString() },
+    ]),
+  );
+
   return (
     <div className="flex flex-col gap-8">
       <div className="flex items-center gap-3">
@@ -24,19 +43,7 @@ export default async function DeckPage({ params }: { params: Promise<{ id: strin
         <Badge variant="secondary">{deck.format}</Badge>
       </div>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-        <div className="flex flex-col gap-3">
-          <h2 className="text-sm font-medium text-muted-foreground">Search cards</h2>
-          <CardSearch deckId={deck.id} />
-        </div>
-
-        <div className="flex flex-col gap-3">
-          <h2 className="text-sm font-medium text-muted-foreground">
-            Deck ({deck.cards.reduce((sum, c) => sum + c.quantity, 0)} cards)
-          </h2>
-          <DeckCardList deckId={deck.id} initialCards={deck.cards} />
-        </div>
-      </div>
+      <DeckWorkspace deckId={deck.id} initialCards={deck.cards} initialPrices={initialPrices} />
     </div>
   );
 }

@@ -1,12 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@mtg/db";
 import { requireUser } from "@/lib/require-user";
-
-async function loadOwnedDeckCard(deckId: string, cardEntryId: string, userId: string) {
-  return prisma.deckCard.findFirst({
-    where: { id: cardEntryId, deckId, deck: { userId } },
-  });
-}
+import { loadOwnedDeckCard } from "@/lib/deck-cards";
 
 export async function PATCH(
   req: NextRequest,

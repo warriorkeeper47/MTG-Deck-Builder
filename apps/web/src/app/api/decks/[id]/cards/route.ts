@@ -11,7 +11,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (!deck) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const body = await req.json();
-  const { scryfallCardId, quantity = 1, board = Board.MAIN } = body;
+  const { scryfallCardId, quantity = 1, board = Board.MAIN, priceUsd, priceUsdFoil } = body;
 
   if (!scryfallCardId) {
     return NextResponse.json({ error: "scryfallCardId is required" }, { status: 400 });
@@ -25,6 +25,18 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   });
 
   await prisma.deck.update({ where: { id: deckId }, data: { updatedAt: new Date() } });
+
+  // Record the price the client already fetched from Scryfall's search response,
+  // so a freshly-added card shows a price immediately without a round trip through the queue.
+  if (priceUsd != null || priceUsdFoil != null) {
+    await prisma.priceHistory.create({
+      data: {
+        scryfallCardId,
+        priceUsd: priceUsd != null ? Number(priceUsd) : null,
+        priceUsdFoil: priceUsdFoil != null ? Number(priceUsdFoil) : null,
+      },
+    });
+  }
 
   return NextResponse.json({ deckCard }, { status: 201 });
 }

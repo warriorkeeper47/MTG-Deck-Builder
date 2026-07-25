@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { prisma } from "@mtg/db";
+import { Prisma, prisma } from "@mtg/db";
 import { requireUser } from "@/lib/require-user";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +15,24 @@ export default async function DecksPage() {
     orderBy: { updatedAt: "desc" },
     include: { _count: { select: { cards: true } } },
   });
+
+  const deckIds = decks.map((d) => d.id);
+  const totalRows = deckIds.length
+    ? await prisma.$queryRaw<{ deckId: string; total: string | null }[]>(Prisma.sql`
+        SELECT dc."deckId" AS "deckId", SUM(dc.quantity * latest."priceUsd") AS total
+        FROM deck_cards dc
+        JOIN LATERAL (
+          SELECT "priceUsd"
+          FROM price_history ph
+          WHERE ph."scryfallCardId" = dc."scryfallCardId"
+          ORDER BY ph."recordedAt" DESC
+          LIMIT 1
+        ) latest ON true
+        WHERE dc."deckId" IN (${Prisma.join(deckIds)})
+        GROUP BY dc."deckId"
+      `)
+    : [];
+  const deckTotals = Object.fromEntries(totalRows.map((row) => [row.deckId, row.total]));
 
   return (
     <div className="flex flex-col gap-6">
@@ -39,6 +57,7 @@ export default async function DecksPage() {
                   </div>
                   <CardDescription>
                     {deck._count.cards} card{deck._count.cards === 1 ? "" : "s"}
+                    {deckTotals[deck.id] != null && ` · $${Number(deckTotals[deck.id]).toFixed(2)}`}
                     {deck.description ? ` · ${deck.description}` : ""}
                   </CardDescription>
                 </CardHeader>
