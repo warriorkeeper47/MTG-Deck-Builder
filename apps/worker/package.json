@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@mtg/db": "workspace:*",
+    "@mtg/events": "workspace:*",
     "@mtg/queue": "workspace:*",
     "@mtg/scryfall-client": "workspace:*",
     "dotenv": "^17.2.3"

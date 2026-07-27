@@ -17,9 +17,17 @@ export function SiteHeader() {
 
         <nav className="flex items-center gap-4">
           {session?.user && (
-            <Link href="/decks" className="text-sm text-muted-foreground hover:text-foreground">
-              My Decks
-            </Link>
+            <>
+              <Link href="/decks" className="text-sm text-muted-foreground hover:text-foreground">
+                My Decks
+              </Link>
+              <Link
+                href="/trending"
+                className="text-sm text-muted-foreground hover:text-foreground"
+              >
+                Trending
+              </Link>
+            </>
           )}
 
           {isPending ? null : session?.user ? (

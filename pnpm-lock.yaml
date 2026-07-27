@@ -8,6 +8,28 @@ importers:
 
   .: {}
 
+  apps/analytics-consumer:
+    dependencies:
+      '@mtg/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@mtg/events':
+        specifier: workspace:*
+        version: link:../../packages/events
+      dotenv:
+        specifier: ^17.2.3
+        version: 17.4.2
+    devDependencies:
+      tsx:
+        specifier: ^4.19.2
+        version: 4.23.1
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+      vitest:
+        specifier: ^4.1.10
+        version: 4.1.10(@types/node@20.19.43)(jsdom@29.1.1(@noble/hashes@2.2.0))(vite@8.1.5(@types/node@20.19.43)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.1))
+
   apps/web:
     dependencies:
       '@base-ui/react':
@@ -16,6 +38,9 @@ importers:
       '@mtg/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@mtg/events':
+        specifier: workspace:*
+        version: link:../../packages/events
       '@mtg/queue':
         specifier: workspace:*
         version: link:../../packages/queue
@@ -104,6 +129,9 @@ importers:
       '@mtg/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@mtg/events':
+        specifier: workspace:*
+        version: link:../../packages/events
       '@mtg/queue':
         specifier: workspace:*
         version: link:../../packages/queue
@@ -133,6 +161,12 @@ importers:
       prisma:
         specifier: ^6
         version: 6.19.3(typescript@5.9.3)
+
+  packages/events:
+    dependencies:
+      kafkajs:
+        specifier: ^2.2.4
+        version: 2.2.4
 
   packages/queue:
     dependencies:
@@ -2841,6 +2875,10 @@ packages:
   jsx-ast-utils@3.3.5:
     resolution: {integrity: sha512-ZZow9HBI5O6EPgSJLUb8n2NKgmVWTwCvHGwFuJlMjvLFqlGG6pjirPhtdsseaLZjSibD8eegzmYpUZwoIlj2cQ==}
     engines: {node: '>=4.0'}
+
+  kafkajs@2.2.4:
+    resolution: {integrity: sha512-j/YeapB1vfPT2iOIUn/vxdyKEuhuY2PxMBvf5JWux6iSaukAccrMtXEY/Lb7OvavDhOWME589bpLrEdnVHjfjA==}
+    engines: {node: '>=14.0.0'}
 
   keyv@4.5.4:
     resolution: {integrity: sha512-oxVHkHR/EJf2CNXnWxRLW6mg7JyCCUcG0DtEGmL2ctUo1PNTin1PUil+r/+4r5MpVgC/fn1kjsx7mjSujKqIpw==}
@@ -6691,6 +6729,8 @@ snapshots:
       array.prototype.flat: 1.3.3
       object.assign: 4.1.7
       object.values: 1.2.1
+
+  kafkajs@2.2.4: {}
 
   keyv@4.5.4:
     dependencies:

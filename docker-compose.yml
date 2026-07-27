@@ -41,6 +41,42 @@ services:
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
 
+  redpanda:
+    image: docker.redpanda.com/redpandadata/redpanda:v24.2.18
+    restart: unless-stopped
+    command:
+      - redpanda
+      - start
+      - --kafka-addr internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr internal://redpanda:9092,external://localhost:19092
+      - --rpc-addr redpanda:33145
+      - --advertise-rpc-addr redpanda:33145
+      - --mode dev-container
+      - --smp 1
+      - --memory 512M
+      - --default-log-level=info
+    ports:
+      - "19092:19092" # Kafka API (host access)
+      - "9644:9644" # admin API (health checks)
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -E 'Healthy:.+true' || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    volumes:
+      - redpanda_data:/var/lib/redpanda/data
+
+  redpanda-console:
+    image: docker.redpanda.com/redpandadata/console:v2.7.2
+    restart: unless-stopped
+    environment:
+      KAFKA_BROKERS: redpanda:9092
+    ports:
+      - "8085:8080" # topic/message browser UI
+    depends_on:
+      - redpanda
+
 volumes:
   postgres_data:
   rabbitmq_data:
+  redpanda_data:

@@ -1,5 +1,6 @@
 import { prisma } from "@mtg/db";
 import { getCardById } from "@mtg/scryfall-client";
+import { publishEvent, type PriceChangedEvent } from "@mtg/events";
 
 export async function syncCardPrice(scryfallCardId: string): Promise<void> {
   const card = await getCardById(scryfallCardId);
@@ -13,4 +14,12 @@ export async function syncCardPrice(scryfallCardId: string): Promise<void> {
   });
 
   console.log(`[worker] synced price for ${card.name}: $${card.prices.usd ?? "?"}`);
+
+  await publishEvent({
+    type: "price.changed",
+    scryfallCardId,
+    priceUsd: card.prices.usd,
+    priceUsdFoil: card.prices.usd_foil,
+    occurredAt: new Date().toISOString(),
+  } satisfies PriceChangedEvent);
 }

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Board, prisma } from "@mtg/db";
+import { publishEvent, type CardAddedEvent } from "@mtg/events";
 import { requireUser } from "@/lib/require-user";
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -37,6 +38,16 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       },
     });
   }
+
+  // Best-effort: a dropped event just means this add-to-deck won't be reflected in
+  // trending analytics — not worth failing the request over (no outbox table in this project).
+  publishEvent({
+    type: "card.added",
+    scryfallCardId,
+    deckId,
+    quantity,
+    occurredAt: new Date().toISOString(),
+  } satisfies CardAddedEvent).catch((err) => console.error("[events] publish card.added failed:", err));
 
   return NextResponse.json({ deckCard }, { status: 201 });
 }

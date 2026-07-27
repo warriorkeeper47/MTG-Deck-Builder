@@ -10,12 +10,18 @@ vi.mock("@mtg/scryfall-client", () => ({
   getCardById: (...args: unknown[]) => getCardById(...args),
 }));
 
+const publishEvent = vi.fn();
+vi.mock("@mtg/events", () => ({
+  publishEvent: (...args: unknown[]) => publishEvent(...args),
+}));
+
 const { syncCardPrice } = await import("./price-sync");
 
 describe("syncCardPrice", () => {
   beforeEach(() => {
     priceHistoryCreate.mockReset();
     getCardById.mockReset();
+    publishEvent.mockReset().mockResolvedValue(undefined);
   });
 
   it("writes usd and foil prices to price_history", async () => {
@@ -29,6 +35,14 @@ describe("syncCardPrice", () => {
     expect(priceHistoryCreate).toHaveBeenCalledWith({
       data: { scryfallCardId: "card-1", priceUsd: 1.5, priceUsdFoil: 12 },
     });
+    expect(publishEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "price.changed",
+        scryfallCardId: "card-1",
+        priceUsd: "1.50",
+        priceUsdFoil: "12.00",
+      }),
+    );
   });
 
   it("writes null prices when Scryfall has no pricing for a card", async () => {
