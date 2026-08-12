@@ -10,10 +10,10 @@
   "dependencies": {
     "@mtg/db": "workspace:*",
     "@mtg/events": "workspace:*",
-    "dotenv": "^17.2.3"
+    "dotenv": "^17.2.3",
+    "tsx": "^4.19.2"
   },
   "devDependencies": {
-    "tsx": "^4.19.2",
     "typescript": "^5",
     "vitest": "^4.1.10"
   }

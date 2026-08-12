@@ -1,0 +1,38 @@
+# VCS / CI
+.git
+.github
+
+# Docs / infra (not needed to build app images)
+docs
+infra
+README.md
+*.md
+
+# Editor / OS
+.vscode
+.idea
+.DS_Store
+
+# Build artifacts (regenerated inside the image)
+**/node_modules
+**/.next
+**/dist
+**/build
+**/out
+**/coverage
+**/*.tsbuildinfo
+packages/db/generated
+
+# Local dev compose (not part of any image)
+docker-compose.yml
+
+# Secrets -- never bake these into a build context
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+# Logs
+*.log
