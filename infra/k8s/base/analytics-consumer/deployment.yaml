@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analytics-consumer
+  namespace: mtg
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: analytics-consumer
+  template:
+    metadata:
+      labels:
+        app: analytics-consumer
+    spec:
+      containers:
+        - name: analytics-consumer
+          image: ghcr.io/warriorkeeper47/mtg-deck-builder-analytics-consumer:latest
+          envFrom:
+            - configMapRef:
+                name: analytics-consumer-config
+            - secretRef:
+                name: analytics-consumer-secrets
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi

@@ -1,0 +1,27 @@
+# Single-broker KRaft cluster -- the replication/ISR settings below are
+# only valid for a 1-node cluster (see docs/architecture.md: "Kafka via
+# Strimzi, KRaft mode, single broker" is a deliberate free-tier tradeoff,
+# not a production recommendation).
+apiVersion: kafka.strimzi.io/v1
+kind: Kafka
+metadata:
+  name: mtg-kafka
+  namespace: mtg
+spec:
+  kafka:
+    version: 4.3.0
+    metadataVersion: 4.3-IV0
+    listeners:
+      - name: plain
+        port: 9092
+        type: internal
+        tls: false
+    config:
+      offsets.topic.replication.factor: 1
+      transaction.state.log.replication.factor: 1
+      transaction.state.log.min.isr: 1
+      default.replication.factor: 1
+      min.insync.replicas: 1
+  entityOperator:
+    topicOperator: {}
+    userOperator: {}

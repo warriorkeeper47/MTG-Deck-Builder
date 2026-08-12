@@ -1,0 +1,14 @@
+# k3s ships its own local-path-provisioner by default -- no separate CSI
+# driver install needed on this single-node cluster.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-data
+  namespace: mtg
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 5Gi

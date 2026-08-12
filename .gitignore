@@ -37,6 +37,10 @@ infra/kubeconfig*
 *.key
 !infra/k8s/**/*.key.example
 
+# k8s Secret manifests -- real values applied out-of-band, never committed
+infra/k8s/**/secret.yaml
+!infra/k8s/**/secret.example.yaml
+
 # OS / editor
 .DS_Store
 Thumbs.db

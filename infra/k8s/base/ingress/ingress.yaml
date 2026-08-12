@@ -1,0 +1,27 @@
+# Requires the ingress-nginx controller already installed on the cluster
+# (see infra/k8s/README.md). Host is a placeholder patched via
+# overlays/prod -- see that overlay's kustomization.yaml.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web
+  namespace: mtg
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - mtg-deck-builder.duckdns.org
+      secretName: web-tls
+  rules:
+    - host: mtg-deck-builder.duckdns.org
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  number: 3000

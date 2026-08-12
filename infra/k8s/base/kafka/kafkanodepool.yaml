@@ -1,0 +1,35 @@
+# Strimzi 1.1.0 (kafka.strimzi.io/v1) -- KRaft is the only mode this API
+# version supports, no zookeeper section or strimzi.io/kraft annotation
+# needed. Single combined controller+broker node: this is a single-node
+# k3s VM on the Always Free tier, so there's no other host to spread a
+# separate controller/broker pool across.
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaNodePool
+metadata:
+  name: combined
+  namespace: mtg
+  labels:
+    strimzi.io/cluster: mtg-kafka
+spec:
+  replicas: 1
+  roles:
+    - controller
+    - broker
+  storage:
+    type: jbod
+    volumes:
+      - id: 0
+        type: persistent-claim
+        size: 5Gi
+        class: local-path
+        kraftMetadata: shared
+  resources:
+    requests:
+      cpu: 250m
+      memory: 768Mi
+    limits:
+      cpu: 500m
+      memory: 1Gi
+  jvmOptions:
+    "-Xms": 512m
+    "-Xmx": 512m

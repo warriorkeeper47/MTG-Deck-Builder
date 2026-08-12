@@ -1,0 +1,14 @@
+# Matches packages/events/src/topics.ts CARD_EVENTS.
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: card-events
+  namespace: mtg
+  labels:
+    strimzi.io/cluster: mtg-kafka
+spec:
+  partitions: 1
+  replicas: 1
+  config:
+    retention.ms: 604800000 # 7 days -- plenty for a replay window on a single-broker dev-scale cluster
+    min.insync.replicas: 1

@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# No top-level `namespace:` transformer here on purpose -- every
+# namespaced resource in base/ already sets `namespace: mtg` explicitly.
+# Kustomize's namespace transformer doesn't know ClusterIssuer (a CRD)
+# is cluster-scoped and would incorrectly stamp a namespace onto it.
+# The generated ConfigMaps (config/) need their own namespace transformer
+# since generators have no other way to pick one up -- isolated into a
+# nested kustomization where that's safe. See config/kustomization.yaml.
+resources:
+  - ../../base
+  - config
+
+# CI pushes ghcr.io/.../mtg-deck-builder-<service>:latest and :<sha> (see
+# .github/workflows/ci.yml) but nothing yet bumps the tag here for ArgoCD
+# to pick up -- that's the still-open "wire up ArgoCD" phase (Argo CD
+# Image Updater, or a CI step running `kustomize edit set image`). Until
+# then this stays pinned to :latest.

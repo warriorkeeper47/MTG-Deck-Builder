@@ -1,0 +1,22 @@
+# Requires the cert-manager controller already installed on the cluster
+# (see infra/k8s/README.md) -- this is just the ClusterIssuer CR it
+# reconciles. HTTP-01 challenge via the ingress-nginx controller: DuckDNS
+# has no cert-manager DNS-01 webhook, so HTTP-01 is the simpler path for a
+# single-host free-tier setup.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-prod
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    # Let's Encrypt only uses this for expiry/revocation notices, but it's
+    # still PII in a public repo -- override it in overlays/prod rather
+    # than editing this base file, or replace before committing further.
+    email: certs@example.com
+    privateKeySecretRef:
+      name: letsencrypt-prod-account-key
+    solvers:
+      - http01:
+          ingress:
+            ingressClassName: nginx

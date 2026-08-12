@@ -1,0 +1,24 @@
+# One-time bootstrap: once ArgoCD itself is installed on the cluster (see
+# infra/k8s/README.md), `kubectl apply -f` this file once. From then on,
+# ArgoCD watches this repo and applies infra/k8s/overlays/prod itself --
+# this file is the only thing you ever apply by hand again.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: mtg-deck-builder
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/warriorkeeper47/MTG-Deck-Builder.git
+    targetRevision: main
+    path: infra/k8s/overlays/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: mtg
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=false # namespace.yaml in base already creates it

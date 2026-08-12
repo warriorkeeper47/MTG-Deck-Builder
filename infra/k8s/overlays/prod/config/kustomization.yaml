@@ -1,0 +1,31 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Isolated from the parent overlay on purpose: this is the only place a
+# blanket `namespace:` transformer is safe, since configMapGenerator
+# output has no other way to pick up a namespace, and everything in this
+# file is namespaced (no ClusterIssuer-style CRDs here to catch by
+# accident -- see the parent kustomization.yaml for why it avoids this).
+namespace: mtg
+
+# Non-secret, environment-specific config. Real credentials are applied
+# out-of-band as Secrets -- see infra/k8s/README.md.
+configMapGenerator:
+  - name: web-config
+    literals:
+      - BETTER_AUTH_URL=https://mtg-deck-builder.duckdns.org
+      - NEXT_PUBLIC_BETTER_AUTH_URL=https://mtg-deck-builder.duckdns.org
+      - SCRYFALL_API_BASE=https://api.scryfall.com
+      - KAFKA_BROKERS=mtg-kafka-kafka-bootstrap:9092 # Strimzi's auto-created bootstrap Service, "plain" listener
+  - name: worker-config
+    literals:
+      - SCRYFALL_API_BASE=https://api.scryfall.com
+      - KAFKA_BROKERS=mtg-kafka-kafka-bootstrap:9092
+  - name: analytics-consumer-config
+    literals:
+      - KAFKA_BROKERS=mtg-kafka-kafka-bootstrap:9092
+
+# Static names (no content-hash suffix): simpler to inspect by hand at this
+# scale, at the cost of no hash-triggered rollout on config change -- a
+# config edit needs a manual `kubectl rollout restart` alongside it.
+generatorOptions:
+  disableNameSuffixHash: true
