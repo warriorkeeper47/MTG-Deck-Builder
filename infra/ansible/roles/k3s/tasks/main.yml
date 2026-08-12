@@ -1,0 +1,36 @@
+---
+- name: Download k3s install script
+  ansible.builtin.get_url:
+    url: https://get.k3s.io
+    dest: /tmp/k3s-install.sh
+    mode: "0755"
+
+- name: Check whether k3s is already installed
+  ansible.builtin.stat:
+    path: /usr/local/bin/k3s
+  register: k3s_binary
+
+- name: Run k3s install script
+  ansible.builtin.command: /tmp/k3s-install.sh
+  environment:
+    INSTALL_K3S_VERSION: "{{ k3s_version }}"
+    INSTALL_K3S_EXEC: "server {{ k3s_disable_args }}"
+  changed_when: not k3s_binary.stat.exists
+  # Approximate idempotency signal: this is true on first install, false on
+  # every later run regardless of whether INSTALL_K3S_EXEC/VERSION actually
+  # changed. The script itself is documented as safe to re-run (it's k3s's
+  # own upgrade path), but flags omitted on a re-run aren't merged with
+  # prior state -- they're just re-applied from what's passed here.
+
+- name: Enable and start k3s
+  ansible.builtin.systemd_service:
+    name: k3s
+    enabled: true
+    state: started
+  # Belt-and-suspenders -- the install script already does this, but this
+  # makes the role's intent explicit and self-documenting.
+
+# Kubeconfig lands at /etc/rancher/k3s/k3s.yaml (root-only by default) once
+# k3s is up. Fetching it back to the operator's machine (infra/kubeconfig*
+# is already gitignored, anticipating this) is a later phase, not actioned
+# here.

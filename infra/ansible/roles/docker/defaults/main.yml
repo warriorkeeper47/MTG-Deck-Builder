@@ -1,0 +1,12 @@
+---
+# The target is always an Oracle Ampere A1 Flex (arm64) VM -- hardcoded
+# rather than dynamically detected from ansible_facts, since this project
+# only ever targets one fixed architecture. Bump this if that ever changes.
+docker_apt_arch: arm64
+
+docker_packages:
+  - docker-ce
+  - docker-ce-cli
+  - containerd.io
+  - docker-buildx-plugin
+  - docker-compose-plugin

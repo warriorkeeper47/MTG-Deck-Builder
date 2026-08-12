@@ -1,0 +1,19 @@
+# Copy this file to terraform.tfvars and fill in real values.
+# terraform.tfvars is gitignored -- never commit it.
+
+compartment_id = "ocid1.tenancy.oc1..aaaaaaaaexampleexampleexampleexampleexampleexampleexampleexampleexample"
+region         = "us-ashburn-1"
+
+# Profile name in ~/.oci/config (see infra/terraform/README.md).
+config_file_profile = "DEFAULT"
+
+# Bump this (2, 3, ...) and re-plan if Always Free Ampere A1 capacity is
+# unavailable in AD 1 for your region.
+availability_domain_number = 1
+
+ssh_public_key_path  = "~/.ssh/mtg_deck_builder.pub"
+ssh_private_key_path = "~/.ssh/mtg_deck_builder"
+
+# Restrict this to your own IP, e.g. "203.0.113.4/32" -- run
+# `curl ifconfig.me` to find it. Left wide open here only as a placeholder.
+ssh_allowed_cidr = "0.0.0.0/0"

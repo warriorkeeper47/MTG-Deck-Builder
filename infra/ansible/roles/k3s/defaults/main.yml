@@ -1,0 +1,15 @@
+---
+# Pinned deliberately for reproducibility -- bump on purpose, not by
+# accident, since re-running the install script with a new version is
+# k3s's documented upgrade path.
+k3s_version: "v1.31.4+k3s1"
+
+# infra/k8s/base/ingress/ and .../cert-manager/ are reserved for a
+# self-managed ingress-nginx + cert-manager in a later phase, so k3s's
+# bundled equivalents are disabled here to avoid port/Service conflicts.
+k3s_disable_components:
+  - traefik
+  - servicelb
+
+k3s_disable_args: >-
+  {{ k3s_disable_components | map('regex_replace', '^(.*)$', '--disable \1') | list | join(' ') }}
