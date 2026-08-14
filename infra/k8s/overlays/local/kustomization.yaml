@@ -1,0 +1,35 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Local (k3d) testing overlay -- NOT deployed by ArgoCD, not part of the
+# real environment set (there's only one real environment: overlays/prod).
+# Exists purely to validate the base/ manifests against a real cluster
+# before the OCI VM exists. Deliberately omits ingress/ and cert-manager/
+# from base/kustomization.yaml -- no public domain locally, reach `web`
+# via `kubectl port-forward` instead.
+resources:
+  # namespace.yaml is applied separately (kubectl create namespace) --
+  # kustomize's default load restrictor forbids referencing a bare file
+  # (as opposed to a directory with its own kustomization.yaml) that
+  # lives outside this overlay's own directory tree.
+  - ../../base/postgres
+  - ../../base/rabbitmq
+  - ../../base/kafka
+  - ../../base/web
+  - ../../base/worker
+  - ../../base/analytics-consumer
+  - config
+
+# Built locally with `docker build` (linux/amd64, this machine's native
+# arch) and loaded with `k3d image import` -- CI only publishes linux/arm64
+# images to GHCR, which won't run on an x86_64 dev box. See
+# infra/k8s/README.md#local-testing.
+images:
+  - name: ghcr.io/warriorkeeper47/mtg-deck-builder-web
+    newName: mtg-deck-builder-web
+    newTag: local
+  - name: ghcr.io/warriorkeeper47/mtg-deck-builder-worker
+    newName: mtg-deck-builder-worker
+    newTag: local
+  - name: ghcr.io/warriorkeeper47/mtg-deck-builder-analytics-consumer
+    newName: mtg-deck-builder-analytics-consumer
+    newTag: local

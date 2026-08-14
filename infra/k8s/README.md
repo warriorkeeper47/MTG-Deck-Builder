@@ -40,9 +40,27 @@ kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/
 # Strimzi Kafka operator (1.1.0 as of writing -- check for a newer tag).
 # Official docs cover scoping the operator to watch a single namespace;
 # the quick path below watches cluster-wide, which is fine for a
-# single-tenant portfolio cluster.
+# single-tenant portfolio cluster. Two gotchas found running this for
+# real against a local k3d cluster (2026-08-13), both required even
+# though the upstream manifest looks like a one-shot `kubectl apply`:
+#
+# 1. STRIMZI_NAMESPACE defaults to the operator's own namespace ("kafka")
+#    via a fieldRef -- needs an explicit override to "*" or it will never
+#    see the Kafka CR living in the "mtg" namespace.
+# 2. The upstream YAML hardcodes `namespace: myproject` on every
+#    RoleBinding *subject* (ServiceAccount reference) -- `kubectl apply
+#    -f ... -n kafka` does NOT rewrite that (the `-n` flag only fills in
+#    namespace for objects that don't already specify one; these
+#    RoleBindings already do). Without the `sed` below the operator's own
+#    ServiceAccount doesn't match its RoleBindings and every leader
+#    election / watch call is silently 403 Forbidden. This is Strimzi's
+#    own documented quirk (their Quickstart tells you to sed this when
+#    not deploying into "myproject"), not specific to this repo.
 kubectl create namespace kafka
-kubectl apply -f https://github.com/strimzi/strimzi-kafka-operator/releases/download/1.1.0/strimzi-cluster-operator-1.1.0.yaml -n kafka
+curl -sL https://github.com/strimzi/strimzi-kafka-operator/releases/download/1.1.0/strimzi-cluster-operator-1.1.0.yaml \
+  | sed 's/namespace: .*myproject.*/namespace: kafka/' \
+  | kubectl apply -f - -n kafka
+kubectl -n kafka set env deployment/strimzi-cluster-operator STRIMZI_NAMESPACE="*"
 
 # ArgoCD itself
 kubectl create namespace argocd

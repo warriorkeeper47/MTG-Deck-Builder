@@ -1,7 +1,7 @@
 # Tech stack summary
 
 Personal reference for everything running or planned for MTG Deck Builder.
-Status as of 2026-07-30.
+Status as of 2026-08-13.
 
 ## Application
 
@@ -42,8 +42,9 @@ region `us-chicago-1`, running **k3s** (lightweight Kubernetes) on a single
 | IaC (VM + networking) | **Terraform** (`oracle/oci` provider) | Code complete, networking live, compute instance blocked on OCI capacity (see below) |
 | Config management (bootstrap the VM: Docker, k3s, firewall) | **Ansible** | Code complete, verified as far as possible without a live VM (see below) -- not yet run against a real host |
 | Container orchestration | **k3s** | Not started -- depends on the VM existing and Ansible running against it |
-| CI (lint/test/build/scan/push) | **GitHub Actions** + **Trivy** (image scanning) + **GHCR** (image registry) | Code complete, `.github/workflows/ci.yml` written, Dockerfiles built and smoke-tested locally (arm64) -- not yet exercised by a real push |
-| CD | **ArgoCD** (GitOps, pull-based -- CI never holds cluster credentials) | Not started |
+| App manifests | **Kustomize** (base + prod overlay, `infra/k8s/`) | Code complete (commit `b635eca`): postgres/rabbitmq/kafka(Strimzi)/web/worker/analytics-consumer + ingress/cert-manager/ArgoCD Application, validated with `kustomize build` -- not yet applied to a real cluster |
+| CI (lint/test/build/scan/push) | **GitHub Actions** + **Trivy** (image scanning) + **GHCR** (image registry) | Verified for real: pushing `629fe12` to `main` ran lint/test/build plus the docker matrix (build + Trivy scan + GHCR push) for all three services, all green |
+| CD | **ArgoCD** (GitOps, pull-based -- CI never holds cluster credentials) | Manifest written (`infra/k8s/argocd/application.yaml`), not yet applied -- waiting on a cluster to bootstrap ArgoCD into |
 | Metrics | **Prometheus** + **Grafana** | Not started |
 | Tracing | **OpenTelemetry** + **Jaeger** (across `web` -> RabbitMQ -> `worker` -> Kafka -> `analytics-consumer`) | Not started |
 | DNS | **DuckDNS** (free subdomain, pointed at the VM's reserved public IP) | Not started -- waiting on the VM |
@@ -62,8 +63,14 @@ Created via `terraform apply` in `infra/terraform/`:
 returned "Out of host capacity" for Ampere A1 Flex in all three of Chicago's
 availability domains, at both the full (4 OCPU/24GB) and a reduced (1
 OCPU/6GB) size -- a known, common Always Free capacity shortage, not a bug
-in the Terraform code. A background retry loop (`terraform apply` every 20
-minutes) is running until OCI has capacity.
+in the Terraform code. Still unresolved as of 2026-08-13. A background retry
+loop (`terraform apply` every 20 minutes) is set up via Claude Code's
+session-scoped cron each time work resumes on this project -- it does not
+persist across sessions, so it needs re-arming at the start of each new
+session rather than assumed still-running. (One observed side effect of a
+loop dying mid-`apply`: a stale `.terraform.tfstate.lock.info` in
+`infra/terraform/`, which turned out harmless -- a plain `terraform plan`
+cleared it automatically since the underlying OS lock had already released.)
 
 ### Ansible (`infra/ansible/`)
 
